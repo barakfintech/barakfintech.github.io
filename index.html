@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Barak FinTech (Demo)</title>
+<meta name="claude:search" content="Barak FinTech, a prototype of a prop-firm style trading challenge platform for Indian markets. A trader signs up, pays a demo fee, receives a simulated ₹5,00,000 account, trades simulated Indian stocks and is tracked against profit target, daily loss and drawdown rules. Looks like a trading terminal dashboard.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f1ec;--cd:#fff;--tx:#14233a;--mu:#6b7686;--bd:#dedbd3;--ac:#e07b00;--up:#0b8a4a;--dn:#d1352b;color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1520;--cd:#16212f;--tx:#e7edf5;--mu:#8b9aae;--bd:#27364a;--ac:#ffa033;--up:#2fcf7f;--dn:#ff6b60;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1520;--cd:#16212f;--tx:#e7edf5;--mu:#8b9aae;--bd:#27364a;--ac:#ffa033;--up:#2fcf7f;--dn:#ff6b60;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+.w{max-width:760px;margin:0 auto;padding:14px}
+h1{font-size:22px;margin:4px 0 2px}h2{font-size:16px;margin:0 0 8px}
+.mu{color:var(--mu);font-size:13px}.up{color:var(--up)}.dn{color:var(--dn)}
+.c{background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:14px;margin:12px 0}
+input,select{width:100%;padding:11px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;margin:4px 0 10px}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:11px 14px;background:var(--ac);color:#1a1000;cursor:pointer}
+button.g{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+button.b{background:var(--up);color:#fff}button.s{background:var(--dn);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.r{display:flex;gap:8px;align-items:center}.r>*{flex:1}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.big{font-size:30px;font-weight:700;letter-spacing:-.5px}
+.m{margin:10px 0}.m .l{display:flex;justify-content:space-between;font-size:13px}
+.bar{height:8px;background:var(--bd);border-radius:4px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--up)}.bar.d i{background:var(--dn)}
+.sc{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--bd);white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--mu);font-weight:500;font-size:12px}
+.pill{padding:3px 9px;border-radius:99px;font-size:12px;font-weight:700;background:var(--bd)}
+.ban{padding:12px;border-radius:8px;margin:12px 0;font-weight:600}.ban.ok{background:var(--up);color:#fff}.ban.no{background:var(--dn);color:#fff}
+label.o{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--bd);border-radius:8px;margin:6px 0}label.o input{width:auto;margin:0}
+ul{padding-left:18px;margin:6px 0}.lg *{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.lg .t{stroke:var(--tx)}.lg .a{stroke:var(--ac)}.br{display:flex;gap:10px;align-items:center;margin:4px 0 8px}footer{padding:6px 14px 18px}
+</style></head><body><div class="w" id="app"></div>
+<footer class="w"><p class="mu">© 2026 Barak FinTech. Founder &amp; CEO: Ahmad Hussain Choudhury. Simulated accounts, demo prototype.</p><div class="r"><button onclick="goSup()">Help &amp; Support</button><button class="g" onclick="goAdm()">Admin (demo)</button><button class="g" onclick="goTerms()">Terms</button></div></footer>
+<script>
+var SY={RELIANCE:2900,TCS:4100,HDFCBANK:1650,INFY:1800,SBIN:820,TATAMOTORS:950},K="propdesk_demo_v1",ST=500000;
+var S=load(),sel="RELIANCE",pay="Razorpay",busy=false,adm=false,AP=false,R=[];
+var ov=false;
+function mo(){var n=new Date(),t=new Date(n.getTime()+330*60000),d=t.getUTCDay(),m=t.getUTCHours()*60+t.getUTCMinutes();return d>0&&d<6&&m>=555&&m<930}
+function mkt(){return mo()||ov}
+function load(){try{var s=JSON.parse(localStorage.getItem(K));if(s&&s.px)return s}catch(e){}return{user:null,acct:null,px:JSON.parse(JSON.stringify(SY))}}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function f(n){return(n<0?"-":"")+"₹"+Math.abs(Math.round(n)).toLocaleString("en-IN")}
+function pnl(p){return(S.px[p.s]-p.e)*p.q*(p.d=="B"?1:-1)}
+function eq(){var a=S.acct,t=a.cash;a.pos.forEach(function(p){t+=pnl(p)});return t}
+function check(){var a=S.acct;if(!a||a.st!="active")return;var e=eq(),r=null;
+ if(e<=ST-25000)r=["blown","Account blown: maximum drawdown of 5% was breached."];
+ else if(a.ds-e>=10000)r=["blown","Account blown: daily loss limit of 2% was breached."];
+ else if(e-ST>=40000&&a.td.length>=7)r=["passed","Challenge passed: profit target met with 7+ trading days."];
+ if(r){a.hist=a.hist||[];a.pos.forEach(function(p){a.hist.push({s:p.s,d:p.d,q:p.q,e:p.e,x:S.px[p.s],p:pnl(p)})});a.cash=e;a.pos=[];a.st=r[0];a.why=r[1]}}
+var LOGO='<svg width="50" height="50" viewBox="0 0 48 48" role="img" aria-label="Barak FinTech logo"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d3a5c"/><stop offset="1" stop-color="#0b1827"/></linearGradient><linearGradient id="ar" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff9d1f"/><stop offset="1" stop-color="#ffd27a"/></linearGradient></defs><rect x="1.5" y="1.5" width="45" height="45" rx="13" fill="url(#bg)" stroke="#ffa033" stroke-opacity=".5"/><circle cx="24" cy="22" r="14" fill="none" stroke="#ffa033" stroke-opacity=".3" stroke-width="1.6"/><circle cx="24" cy="22" r="8" fill="none" stroke="#ffa033" stroke-opacity=".3" stroke-width="1.6"/><path d="M11 29 L19 21 L24 26 L35 13" fill="none" stroke="url(#ar)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 13 H35 V19" fill="none" stroke="#ffd27a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 37 Q14.5 32.5 20 37 T31 37 T39 36" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2.4" stroke-linecap="round"/></svg>';
+function brand(){return'<div class="br">'+LOGO+'<div><b style="font-size:21px">Barak FinTech</b><div class="mu">Ahmad Hussain Choudhury, Founder &amp; CEO</div></div></div>'}
+function view(){if(tm)terms();else if(sup)support();else if(adm)admin();else if(!S.user)auth();else if(!S.acct)buy();else dash()}
+var sup=false;
+var tm=false,pk="";function goAdm(){adm=true;sup=false;tm=false;AP=false;view()}
+function goSup(){sup=true;adm=false;tm=false;view()}
+function goTerms(){tm=true;sup=false;adm=false;view()}
+function reqPay(){var v=$("up").value.trim();if(v.indexOf("@")<1){$("pe").textContent="Enter a valid UPI ID.";return}S.acct.pr=v;save();upd()}
+function terms(){var q=[["Sample terms","These terms are a demonstration. Final terms will be written with a lawyer before launch."],["Simulated accounts","Accounts are simulated. No orders are sent to any exchange, and no real securities are bought or sold."],["Eligibility","Adults only, with KYC completed. One account per person."],["Rules and rewards","Rewards are paid by Barak FinTech from its own funds, after the rules and trade log are verified, subject to a monthly cap."],["Fees and refunds","Sample policy: the challenge fee is not refundable once the account is active. Payment errors and duplicate charges are handled by support."],["Prohibited activity","Multiple accounts, shared accounts, copy trading between accounts, bots and exploiting the platform lead to disqualification."],["Risk disclosure","Results on a simulated account do not predict real trading results. Trading real markets involves risk of loss. Barak FinTech does not give investment advice and does not execute real trades."]];
+ var h=q.map(function(x){return'<p style="margin:12px 0"><b>'+x[0]+'</b><br><span class="mu">'+x[1]+'</span></p>'}).join("");
+ $("app").innerHTML=brand()+'<div class="top"><h1>Terms and policies</h1><button class="g" onclick="tm=false;view()">Back</button></div><div class="c">'+h+'</div>'}
+function tk(){var a=S.tix||[];if(!a.length)return'<p class="mu">No tickets yet.</p>';var t='<table><tr><th>#</th><th>From</th><th>Topic</th><th>Message</th></tr>';a.forEach(function(x,i){t+='<tr><td>'+(i+1)+'</td><td>'+esc(x.n)+'</td><td>'+esc(x.t)+'</td><td style="white-space:normal;text-align:left">'+esc(x.m)+'</td></tr>'});return t+'</table>'}
+function sendTk(){var m=$("sm").value.trim();if(!m){$("sm").style.borderColor="var(--dn)";return}S.tix=S.tix||[];S.tix.push({n:S.user?S.user.n:"Guest",t:$("st").value,m:m});save();$("sm").value="";var u="mailto:barakfintech@gmail.com?subject="+encodeURIComponent("Support: "+$("st").value)+"&body="+encodeURIComponent(m);$("ok").innerHTML='Saved. To send it to us, <a href="'+u+'">tap here to email your message</a>.'}
+function support(){var q=[["Is the account real money?","No. Accounts are simulated and use market prices. Rewards are paid by the company after a rule check."],["What happens if I break a rule?","The simulated account ends. You can buy a new challenge to try again."],["When is my reward paid?","After the company verifies your rule check and trade log."],["When can I trade?","Monday to Friday, 9:15 AM to 3:30 PM IST."],["How is the daily loss limit measured?","From your equity at the start of each trading day."]];
+ var h=q.map(function(x){return'<details style="margin:10px 0"><summary><b>'+x[0]+'</b></summary><p class="mu" style="margin-top:6px">'+x[1]+'</p></details>'}).join("");
+ $("app").innerHTML=brand()+'<div class="top"><h1>Help &amp; Support</h1><button class="g" onclick="sup=false;view()">Back</button></div><div class="c"><h2>Quick answers</h2>'+h+'</div><div class="c"><h2>Contact us</h2><p>Email: <a href="mailto:barakfintech@gmail.com">barakfintech@gmail.com</a></p></div><div class="c"><h2>Send us a message</h2><select id="st"><option>Payment</option><option>Rules</option><option>My account</option><option>Other</option></select><textarea id="sm" placeholder="Describe your problem" style="width:100%;min-height:90px;padding:11px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;margin:4px 0 10px"></textarea><button onclick="sendTk()" style="width:100%">Send message</button><p class="mu" id="ok"></p></div>'}
+function admIn(){if($("ap").value=="admin123"){AP=true;view()}else{$("ap").style.borderColor="var(--dn)"}}
+function mark(i){S.paid=S.paid||{};S.paid[R[i].e]=1;save();view()}
+function admin(){if(!AP){$("app").innerHTML=brand()+'<div class="c"><h2>Admin sign-in</h2><input id="ap" type="password" placeholder="Admin passcode"><button onclick="admIn()" style="width:100%">Open admin panel</button><p class="mu">Demo passcode: admin123. A real admin panel needs server-side login.</p><button class="g" onclick="adm=false;view()">Back to platform</button></div>';return}
+ R=[{n:"Sample trader A",e:"sample-a",st:"passed",p:41200,d:9},{n:"Sample trader B",e:"sample-b",st:"blown",p:-25000,d:3},{n:"Sample trader C",e:"sample-c",st:"active",p:6800,d:5}];
+ if(S.user&&S.acct)R.unshift({n:S.user.n,e:S.user.e,st:S.acct.st,p:eq()-ST,d:S.acct.td.length,u:S.acct.pr||""});
+ var pd=S.paid||{},ow=0,pa=0,t='<table><tr><th>Trader</th><th>Status</th><th>P&amp;L</th><th>Days</th><th>Payout</th></tr>';
+ R.forEach(function(r,i){var c="–";if(r.st=="passed"){if(pd[r.e]){pa++;c="Paid"}else{ow++;c=(r.u?"UPI: "+esc(r.u)+" ":"")+'<button class="g" onclick="mark('+i+')">Mark ₹30,000 paid</button>'}}t+="<tr><td>"+esc(r.n)+"</td><td>"+r.st+'</td><td class="'+(r.p>=0?"up":"dn")+'">'+f(r.p)+"</td><td>"+r.d+"</td><td>"+c+"</td></tr>"});
+ $("app").innerHTML=brand()+'<div class="top"><h1>Admin panel</h1><button class="g" onclick="adm=false;view()">Back to platform</button></div><div class="c"><div class="r"><div><div class="mu">Fees collected</div><div class="big">'+f(R.length*2000)+'</div></div><div><div class="mu">Payouts owed</div><div class="big">'+f(ow*30000)+'</div></div><div><div class="mu">Paid out</div><div class="big">'+f(pa*30000)+'</div></div></div></div><div class="c sc"><h2>All traders</h2>'+t+'</table><p class="mu">Sample rows are placeholders. Real data needs a database and server.</p></div><div class="c sc"><h2>Support tickets</h2>'+tk()+'</div>'}
+function auth(){$("app").innerHTML=brand()+'<p class="mu">Prove your trading skill on a simulated account. Prototype for demonstration.</p><div class="c"><h2>Create your account</h2><label>Name<input id="n" autocomplete="name"></label><label>Email<input id="e" type="email" autocomplete="email"></label><button onclick="signup()" style="width:100%">Continue</button><p class="mu">Demo only. Details stay in this browser.</p></div>'}
+function signup(){var n=$("n").value.trim(),e=$("e").value.trim();
+ if(!n||e.indexOf("@")<1){$("n").style.borderColor="var(--dn)";$("e").style.borderColor="var(--dn)";return}
+ S.user={n:n,e:e};save();view()}
+function buy(){var o=["Razorpay","Cashfree"].map(function(m){return'<label class="o"><input type="radio" name="pm" '+(m==pay?"checked":"")+' onchange="pay=\''+m+'\'"> '+m+'</label>'}).join("");
+ $("app").innerHTML=brand()+'<div class="top"><h1>Hello, '+esc(S.user.n)+'</h1><button class="g" onclick="out()">Sign out</button></div><div class="c"><h2>Standard challenge · ₹2,000</h2><p class="mu">You get a simulated ₹5,00,000 account. Meet the rules within 30 days to earn a ₹30,000 reward (demo).</p><ul><li>Profit target: 8% (₹40,000)</li><li>Daily loss limit: 2% (₹10,000)</li><li>Maximum drawdown: 5% (₹25,000)</li><li>Minimum 7 trading days, 30 days maximum</li></ul></div><div class="c"><h2>Payment method</h2>'+o+'<button id="pb" onclick="doPay()" style="width:100%;margin-top:8px">Pay ₹2,000 (demo)</button><p class="mu">Demo checkout. No real payment is taken. Do not enter real card or bank details.</p></div>'}
+function doPay(){if(busy)return;busy=true;$("pb").textContent="Processing "+pay+" payment…";$("pb").disabled=true;
+ setTimeout(function(){busy=false;S.px=JSON.parse(JSON.stringify(SY));S.acct={cash:ST,pos:[],day:1,ds:ST,td:[],st:"active",why:"",pm:pay};save();view()},1400)}
+function out(){S.user=null;S.acct=null;save();view()}
+function dash(){pk="";var o=Object.keys(SY).map(function(s){return"<option>"+s+"</option>"}).join("");
+ $("app").innerHTML=brand()+'<div class="top"><div><h1>Funded account</h1><span class="mu">'+esc(S.user.n)+' · paid via '+esc(S.acct.pm)+' (demo)</span></div><span class="pill" id="pl"></span></div><div id="bn"></div><div id="po"></div><div class="c" id="stats"></div><div class="c"><h2>Place order</h2><div id="mh" class="mu"></div><label class="mu"><input type="checkbox" id="ov" '+(ov?"checked":"")+' onchange="ov=this.checked;upd()" style="width:auto;margin:0 6px 0 0">Demo mode: trade outside market hours</label><div class="r"><select id="sy" onchange="sel=this.value">'+o+'</select><input id="q" type="number" min="1" value="10" inputmode="numeric"></div><div class="r"><button class="b" onclick="order(\'B\')" id="bb">Buy</button><button class="s" onclick="order(\'S\')" id="sb">Sell</button></div><p class="mu" id="er"></p></div><div class="c sc"><h2>Market (simulated prices)</h2><div id="mk"></div></div><div class="c sc"><h2>Open positions</h2><div id="ps"></div></div><div class="c sc"><h2>Trade history</h2><div id="hs"></div></div><div class="r"><button class="g" onclick="nextDay()" id="nd">Next day (demo)</button><button class="g" onclick="reset()">Buy new challenge</button></div><p class="mu">Prices are randomly simulated, not live NSE/BSE data. Daily loss is measured from the day’s opening equity.</p>';$("sy").value=sel;upd()}
+function meter(l,v,mx,bad){var p=Math.max(0,Math.min(100,v/mx*100));return'<div class="m"><div class="l"><span>'+l+'</span><span>'+f(Math.max(0,v))+" / "+f(mx)+'</span></div><div class="bar'+(bad?" d":"")+'"><i style="width:'+p+'%"></i></div></div>'}
+function upd(){if(!S.acct||!$("stats"))return;var a=S.acct,e=eq(),p=e-ST,act=a.st=="active";
+ $("mh").textContent=mo()?"Market open (NSE/BSE, IST)":"Market closed. Trading hours: Mon to Fri, 9:15 AM to 3:30 PM IST.";
+ $("pl").textContent=act?"Active · day "+a.day+"/30":a.st=="passed"?"Passed":a.st=="blown"?"Blown":"Time over";
+ var pky=a.st+(a.pr?"1":"0");if(pky!=pk){pk=pky;$("po").innerHTML=a.st=="passed"?(a.pr?'<div class="c"><h2>Payout requested</h2><p>₹30,000 to UPI ID '+esc(a.pr)+'. Status: pending verification (demo).</p></div>':'<div class="c"><h2>Request your reward</h2><input id="up" placeholder="Your UPI ID, e.g. name@bank"><button onclick="reqPay()" style="width:100%">Request ₹30,000 payout (demo)</button><p class="mu" id="pe"></p></div>'):""}
+ $("bn").innerHTML=a.st=="passed"?'<div class="ban ok">'+a.why+" Reward: ₹30,000 (demo).</div>":act?"":'<div class="ban no">'+esc(a.why)+"</div>";
+ $("stats").innerHTML='<div class="mu">Equity</div><div class="big">'+f(e)+'</div><div class="'+(p>=0?"up":"dn")+'">'+(p>=0?"+":"")+f(p)+" ("+(p/ST*100).toFixed(2)+"%)</div>"+meter("Profit target (8%)",p,40000,false)+meter("Daily loss (limit 2%)",a.ds-e,10000,true)+meter("Max drawdown (limit 5%)",ST-e,25000,true)+'<div class="mu">Trading days: '+a.td.length+" of 7 minimum</div>";
+ ["bb","sb"].forEach(function(i){$(i).disabled=!act||!mkt()});$("nd").disabled=!act;
+ var m="<table><tr><th>Symbol</th><th>Price</th><th>Move</th></tr>";for(var s in SY){var c=(S.px[s]/SY[s]-1)*100;m+="<tr><td>"+s+"</td><td>"+S.px[s].toFixed(2)+'</td><td class="'+(c>=0?"up":"dn")+'">'+(c>=0?"+":"")+c.toFixed(2)+"%</td></tr>"}$("mk").innerHTML=m+"</table>";
+ var t="<table><tr><th>Symbol</th><th>Side</th><th>Qty</th><th>Entry</th><th>P&amp;L</th><th></th></tr>";
+ a.pos.forEach(function(x,i){var v=pnl(x);t+="<tr><td>"+x.s+"</td><td>"+x.d+"</td><td>"+x.q+"</td><td>"+x.e.toFixed(2)+'</td><td class="'+(v>=0?"up":"dn")+'">'+f(v)+'</td><td><button class="g" onclick="closeP('+i+')">Close</button></td></tr>'});
+ $("ps").innerHTML=a.pos.length?t+"</table>":'<p class="mu">No open positions. Choose a symbol and quantity, then Buy or Sell.</p>';
+ var H=a.hist||[],hs="<table><tr><th>Symbol</th><th>Side</th><th>Qty</th><th>Entry</th><th>Exit</th><th>P&amp;L</th></tr>";H.slice(-10).reverse().forEach(function(x){hs+="<tr><td>"+x.s+"</td><td>"+x.d+"</td><td>"+x.q+"</td><td>"+x.e.toFixed(2)+"</td><td>"+x.x.toFixed(2)+'</td><td class="'+(x.p>=0?"up":"dn")+'">'+f(x.p)+"</td></tr>"});$("hs").innerHTML=H.length?hs+"</table>":'<p class="mu">No closed trades yet.</p>'}
+function order(d){var a=S.acct,q=parseInt($("q").value,10),er=$("er");er.textContent="";
+ if(!mkt()){er.textContent="Market closed. NSE/BSE trading is Monday to Friday, 9:15 AM to 3:30 PM IST.";return}
+ if(!(q>0)){er.textContent="Enter a quantity of 1 or more.";return}
+ var ex=q*S.px[sel];a.pos.forEach(function(p){ex+=p.q*S.px[p.s]});
+ if(ex>2*ST){er.textContent="Exposure limit is ₹10,00,000. Reduce the quantity or close a position.";return}
+ a.pos.push({s:sel,d:d,q:q,e:S.px[sel]});if(a.td.indexOf(a.day)<0)a.td.push(a.day);check();save();upd()}
+function closeP(i){var a=S.acct;if(a.st!="active"||!mkt())return;var x=a.pos[i];a.hist=a.hist||[];a.hist.push({s:x.s,d:x.d,q:x.q,e:x.e,x:S.px[x.s],p:pnl(x)});a.cash+=pnl(x);a.pos.splice(i,1);check();save();upd()}
+function nextDay(){var a=S.acct;if(a.st!="active")return;a.day++;a.ds=eq();if(a.day>30){a.cash=eq();a.pos=[];a.st="time";a.why="Time over: the 30-day limit passed before the target was met."}save();upd()}
+function reset(){S.acct=null;save();view()}
+setInterval(function(){if(mkt())for(var s in S.px)S.px[s]=Math.max(1,S.px[s]*(1+(Math.random()-.5)*.003));if(S.acct){check()}save();upd()},1500);
+view();
+</script></body></html>
